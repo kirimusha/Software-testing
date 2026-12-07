@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""Сумматор: приложение подсчитывает сумму чисел в текстовом файле или сумму аргументов командной строки.
+# -*- coding=utf-8 -*-
+"""Приложение подсчитывает сумму чисел в текстовом файле или сумму аргументов командной строки.
 
-Режимы:
-  CLI:  python summator.py [опции] <файл | числа...>
-  GUI:  python summator.py --gui
+Режимы
+  CLI  python summator.py [опции] <файл | числа...>
+  GUI  python summator.py --gui
 """
 
 import argparse
@@ -18,8 +18,8 @@ from tkinter import filedialog, messagebox, ttk
 VERSION = "1.0.0"
 MAX_VALUE = 10 ** 300
 
-# Число: целое или вещественное, опционально со знаком и экспонентой.
-# Разделители: пробелы, переводы строк, запятая, точка с запятой.
+# Число целое или вещественное, опционально со знаком и экспонентой.
+# Разделители пробелы, переводы строк, запятая, точка с запятой.
 NUMBER_RE = re.compile(
     r"[-+]?(\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
 )
@@ -44,7 +44,7 @@ def extract_numbers(text, skip_invalid=False):
     фрагмент вызывает InputError с указанием позиции (строка, столбец).
     """
     numbers, warnings = [], []
-    # Фрагменты, похожие на числа, но не прошедшие разбор: «12.5.3», «12,5,3»
+    # Фрагменты, похожие на числа, но не прошедшие разбор «12.5.3», «12,5,3»
     broken_re = re.compile(r"[-+]?\d[\d.,]*\.\d*\.?\d*|\d+(?:,\d+)+\.(?:\d+\.?)+")
     for match in NUMBER_RE.finditer(text):
         raw = match.group(0)
@@ -55,12 +55,12 @@ def extract_numbers(text, skip_invalid=False):
             col = match.start() - (text.rfind("\n", 0, match.start()) + 1) + 1
             if not skip_invalid:
                 raise InputError(
-                    f"Некорректный числовой фрагмент: «{raw}»", position=(line, col)
+                    f"Некорректный числовой фрагмент «{raw}»", position=(line, col)
                 )
-            warnings.append(f"Строка {line}, столбец {col}: пропущен фрагмент «{raw}»")
+            warnings.append(f"Строка {line}, столбец {col} пропущен фрагмент «{raw}»")
             continue
         if abs(value) > MAX_VALUE:
-            raise InputError(f"Число вне допустимого диапазона: «{raw}»")
+            raise InputError(f"Число вне допустимого диапазона «{raw}»")
         numbers.append(value)
     return numbers, warnings
 
@@ -68,41 +68,41 @@ def extract_numbers(text, skip_invalid=False):
 def read_file(path):
     """Читает текстовый файл с проверками (существование, права, бинарность)."""
     if not os.path.exists(path):
-        raise ReadError(f"Файл не существует: {path}")
+        raise ReadError(f"Файл не существует {path}")
     if not os.path.isfile(path):
-        raise ReadError(f"Указанный путь не является файлом: {path}")
+        raise ReadError(f"Указанный путь не является файлом {path}")
     try:
         with open(path, "rb") as f:
             raw = f.read()
     except PermissionError:
-        raise ReadError(f"Нет прав доступа к файлу: {path}")
+        raise ReadError(f"Нет прав доступа к файлу {path}")
     except OSError as e:
-        raise ReadError(f"Ошибка чтения файла: {path} ({e})")
+        raise ReadError(f"Ошибка чтения файла {path} ({e})")
     if b"\x00" in raw[:4096]:
-        raise ReadError(f"Файл является бинарным: {path}")
+        raise ReadError(f"Файл является бинарным {path}")
     try:
         return raw.decode("utf-8-sig")
     except UnicodeDecodeError:
-        raise ReadError(f"Неподдерживаемая кодировка файла: {path}")
+        raise ReadError(f"Неподдерживаемая кодировка файла {path}")
 
 
 def compute(numbers):
     """Суммирует числа, контролируя переполнение диапазона."""
     total = sum(numbers)
     if abs(total) > MAX_VALUE:
-        raise InputError(f"Сумма вышла за пределы диапазона: {total:g}")
+        raise InputError(f"Сумма вышла за пределы диапазона {total:g}")
     return total
 
 
 def format_result(total):
-    """Без лишних нулей: 3.5, а не 3.5000000; целое — без дробной части."""
+    """Без лишних нулей 3.5, а не 3.5000000; целое — без дробной части."""
     if total == int(total):
         return str(int(total))
     return f"{total:.15g}".rstrip("0").rstrip(".")
 
 
 def run_core(data, skip_invalid=False):
-    """Ядро: строка -> (результат, предупреждения). Пригодно для юнит-тестов."""
+    """Ядро строка -> (результат, предупреждения). Пригодно для юнит-тестов."""
     numbers, warnings = extract_numbers(data, skip_invalid)
     if not numbers:
         raise InputError("Во входных данных не найдено ни одного числа")
@@ -137,9 +137,9 @@ def cli_main(argv):
         try:
             data = read_file(path)
         except ReadError as e:
-            print(f"Ошибка: {e}", file=sys.stderr)
+            print(f"Ошибка {e}", file=sys.stderr)
             return 2
-        label = f"файл: {path}"
+        label = f"файл {path}"
     else:
         data = " ".join(args.source)
         label = "аргументы командной строки"
@@ -149,12 +149,12 @@ def cli_main(argv):
     except InputError as e:
         pos = f" (строка {e.position[0]}, столбец {e.position[1]})" if e.position and isinstance(e.position, tuple) \
               else (f" (аргумент {e.position})" if e.position else "")
-        print(f"Ошибка: {e}{pos}", file=sys.stderr)
+        print(f"Ошибка {e}{pos}", file=sys.stderr)
         return 1
 
     if args.verbose:
-        print(f"Источник: {label}")
-        print(f"Предупреждений: {len(warnings)}")
+        print(f"Источник {label}")
+        print(f"Предупреждений {len(warnings)}")
         for w in warnings:
             print(w)
     print(format_result(total))
@@ -169,12 +169,12 @@ class SummatorApp:
         root.title("Сумматор")
         root.minsize(520, 320)
 
-        ttk.Label(root, text="Файл:").grid(row=0, column=0, sticky="w", padx=8, pady=4)
+        ttk.Label(root, text="Файл").grid(row=0, column=0, sticky="w", padx=8, pady=4)
         self.file_var = tk.StringVar()
         ttk.Entry(root, textvariable=self.file_var).grid(row=0, column=1, sticky="ew", padx=4)
         ttk.Button(root, text="Обзор…", command=self.choose_file).grid(row=0, column=2, padx=8)
 
-        ttk.Label(root, text="Числа (вручную):").grid(row=1, column=0, sticky="nw", padx=8)
+        ttk.Label(root, text="Числа (вручную)").grid(row=1, column=0, sticky="nw", padx=8)
         self.input_text = tk.Text(root, height=5, width=50)
         self.input_text.grid(row=1, column=1, columnspan=2, sticky="ew", padx=4)
 
@@ -182,12 +182,12 @@ class SummatorApp:
         ttk.Button(root, text="Очистить", command=self.on_clear).grid(row=2, column=1, sticky="e")
         ttk.Button(root, text="Выход", command=root.destroy).grid(row=2, column=2, sticky="e")
 
-        ttk.Label(root, text="Результат:").grid(row=3, column=0, sticky="w", padx=8)
+        ttk.Label(root, text="Результат").grid(row=3, column=0, sticky="w", padx=8)
         self.result_var = tk.StringVar()
         ttk.Entry(root, textvariable=self.result_var, state="readonly").grid(
             row=3, column=1, columnspan=2, sticky="ew", padx=4)
 
-        ttk.Label(root, text="Сообщения:").grid(row=4, column=0, sticky="nw", padx=8)
+        ttk.Label(root, text="Сообщения").grid(row=4, column=0, sticky="nw", padx=8)
         self.log_text = tk.Text(root, height=6, state="disabled")
         self.log_text.grid(row=4, column=1, columnspan=2, sticky="nsew", padx=4, pady=4)
 
@@ -220,7 +220,7 @@ class SummatorApp:
         manual = self.input_text.get("1.0", "end").strip()
 
         if path and manual:
-            messagebox.showwarning("Сумматор", "Заполните только один источник данных: файл или ручной ввод.")
+            messagebox.showwarning("Сумматор", "Заполните только один источник данных файл или ручной ввод.")
             return
         if not path and not manual:
             messagebox.showwarning("Сумматор", "Укажите файл или введите числа.")
